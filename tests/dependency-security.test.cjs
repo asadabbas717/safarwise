@@ -81,6 +81,26 @@ test("Xcode 4 generates expected 24-character project IDs", () => {
   assert.match(project.generateUuid(), /^[A-F0-9]{24}$/);
 });
 
+test("Expo fingerprint uses the fixed minimatch release with compatible matching", () => {
+  const { createRequire } = require("node:module");
+  const fingerprintRequire = createRequire(
+    require.resolve("@expo/fingerprint"),
+  );
+  const minimatchPackage = fingerprintRequire("minimatch/package.json");
+  const { Minimatch } = fingerprintRequire("minimatch");
+  assert.equal(minimatchPackage.version, "11.0.9");
+  assert.equal(
+    new Minimatch("**/node_modules/**", { dot: true }).match(
+      "node_modules/pkg",
+    ),
+    true,
+  );
+  assert.equal(
+    new Minimatch("**/node_modules/**", { dot: true }).match("src/App.js"),
+    false,
+  );
+});
+
 test("security gate blocks unknown advisories and expired backport reviews", () => {
   assert.deepEqual(manifest.advisories, {});
   assert.deepEqual(manifest.patches, []);
