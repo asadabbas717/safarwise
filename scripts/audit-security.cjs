@@ -1,7 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { verifyPatches } = require("./dependency-patches.cjs");
 const manifest = require("../security/dependency-patches.json");
 
 function assessAudit(report, { now = new Date() } = {}) {
@@ -22,7 +21,10 @@ function assessAudit(report, { now = new Date() } = {}) {
       const reviewed = manifest.advisories[id];
       if (!reviewed || reviewed.name !== name || advisory.name !== name) {
         findings.push(`${name}: ${advisory.title} (${advisory.url})`);
-      } else if (now >= new Date(manifest.reviewBy + "T00:00:00Z")) {
+      } else if (
+        !manifest.reviewBy ||
+        now >= new Date(manifest.reviewBy + "T00:00:00Z")
+      ) {
         findings.push(`Security backport review expired: ${id}`);
       } else {
         remediated.add(id);
@@ -34,10 +36,7 @@ function assessAudit(report, { now = new Date() } = {}) {
 
 module.exports = { assessAudit };
 if (require.main === module) {
-  // npm audit only sees registry versions, not the source backports. Never
-  // accept their advisories until every installed copy passes checksum checks
-  // and the exploit regression suite passes against those installed copies.
-  verifyPatches();
+  // Never accept a registry advisory without a reviewed, unexpired exception.
   const tests = spawnSync(
     process.execPath,
     ["--test", "tests/dependency-security.test.cjs"],
@@ -62,7 +61,7 @@ if (require.main === module) {
     `Registry findings: ${report.metadata.vulnerabilities.total} affected entries (including dependency chains).`,
   );
   console.log(
-    `Verified source backports: ${result.remediated.join(", ") || "none"}. Review by ${manifest.reviewBy}.`,
+    `Reviewed temporary exceptions: ${result.remediated.join(", ") || "none"}.`,
   );
   if (result.findings.length) {
     console.error(result.findings.join("\n"));

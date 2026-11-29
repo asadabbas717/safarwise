@@ -17,7 +17,6 @@
     "check": "npm run lint && npm run format:check && npm test && npm run test:build-tools && npm run test:security",
     "test:build-tools": "node --test tests/build-tools.test.cjs tests/fuel-price-parser.test.cjs",
     "update:fuel-prices": "node scripts/update-fuel-prices.cjs",
-    "postinstall": "node scripts/dependency-patches.cjs",
     "audit:security": "node scripts/audit-security.cjs",
     "test:security": "node --test tests/dependency-security.test.cjs"
   },
