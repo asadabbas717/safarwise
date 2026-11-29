@@ -1,7 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { generateKeyPairSync } = require("node:crypto");
-const { createRequire } = require("node:module");
 const { assessAudit } = require("../scripts/audit-security.cjs");
 const manifest = require("../security/dependency-patches.json");
 
@@ -74,18 +73,12 @@ test("formatting preserves ordinary output", () => {
   assert.equal(vsprintf("%04d", [12]), "0012");
 });
 
-test("xcode generates its expected 24-character IDs with patched UUID", () => {
+test("Xcode 4 generates expected 24-character project IDs", () => {
   const xcode = require("xcode");
-  const xcodeRequire = createRequire(require.resolve("xcode"));
-  assert.equal(xcodeRequire("uuid/package.json").version, "11.1.1");
+  assert.equal(require("xcode/package.json").version, "4.0.0");
   const project = xcode.project("test.pbxproj");
   project.hash = { project: { objects: {} } };
   assert.match(project.generateUuid(), /^[A-F0-9]{24}$/);
-  const uuid = xcodeRequire("uuid");
-  assert.throws(
-    () => uuid.v5("test", uuid.v5.DNS, new Uint8Array(1)),
-    RangeError,
-  );
 });
 
 test("security gate blocks unknown advisories and expired backport reviews", () => {
