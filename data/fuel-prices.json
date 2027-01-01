@@ -2,8 +2,8 @@
   "version": 1,
   "source": "PSO",
   "sourceUrl": "https://psopk.com/fuel-prices/pol/archives",
-  "effectiveDate": "2026-12-31",
-  "petrol": 306,
-  "diesel": 311,
-  "checkedAt": "2026-12-31T19:56:25.953Z"
+  "effectiveDate": "2027-01-01",
+  "petrol": 308,
+  "diesel": 309,
+  "checkedAt": "2027-01-01T07:06:22.496Z"
 }
